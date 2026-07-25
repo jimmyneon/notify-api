@@ -5,19 +5,6 @@ export const dynamic = 'force-dynamic';
 /**
  * Central Notification API — Send endpoint
  * POST /api/send
- *
- * Body: {
- *   app_id: string,      // e.g. "nfd-repairs"
- *   title: string,
- *   body: string,
- *   category?: string,
- *   deep_link?: string,
- *   priority?: 'normal' | 'high',
- *   data?: Record<string, any>
- * }
- *
- * This endpoint handles FCM authentication internally.
- * Web apps don't need any Firebase credentials — they just POST here.
  */
 export async function POST(request: NextRequest) {
   try {
@@ -31,29 +18,26 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Load Firebase service account
     let serviceAccount: any;
     if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
       serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
     } else {
       return NextResponse.json(
-        { error: 'Firebase service account not configured. Set FIREBASE_SERVICE_ACCOUNT_JSON env var.' },
+        { error: 'Firebase service account not configured' },
         { status: 500 }
       );
     }
 
-    // Get device tokens from the database (Supabase)
     const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
     if (!supabaseUrl || !supabaseKey) {
       return NextResponse.json(
-        { error: 'Database not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY env vars.' },
+        { error: 'Database not configured' },
         { status: 500 }
       );
     }
 
-    // Fetch device tokens for this app
     const tokenResponse = await fetch(
       `${supabaseUrl}/rest/v1/nf_hub_devices?select=device_token&app_id=eq.${encodeURIComponent(app_id)}`,
       {
@@ -83,12 +67,10 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Get OAuth2 access token for FCM v1 API
     const accessToken = await getAccessToken(serviceAccount);
     const projectId = serviceAccount.project_id;
     const fcmUrl = `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`;
 
-    // Send to each device
     const tokens = devices.map((d: any) => d.device_token);
     const results: boolean[] = [];
 
@@ -152,7 +134,6 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// OAuth2 token generation
 let cachedToken: { token: string; expiresAt: number } | null = null;
 
 async function getAccessToken(serviceAccount: any): Promise<string> {

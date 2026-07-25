@@ -5,15 +5,6 @@ export const dynamic = 'force-dynamic';
 /**
  * Central Notification API — Device Registration
  * POST /api/register-device
- *
- * Body: {
- *   action: 'register' | 'unregister',
- *   device_token: string,
- *   app_id: string,
- *   platform?: string
- * }
- *
- * Stores device tokens in Supabase so notifications can be sent to them.
  */
 export async function POST(request: NextRequest) {
   try {
