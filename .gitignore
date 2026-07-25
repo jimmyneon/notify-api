@@ -1,0 +1,4 @@
+node_modules/
+.vercel/
+.env.local
+firebase-service-account.json

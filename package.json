@@ -1,0 +1,15 @@
+{
+  "name": "notify-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Central notification API for NF Hub — handles FCM push notifications for all web apps",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "next": "^15.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0"
+  }
+}
