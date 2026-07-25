@@ -4,12 +4,17 @@
   "private": true,
   "description": "Central notification API for NF Hub — handles FCM push notifications for all web apps",
   "scripts": {
-    "dev": "vercel dev"
+    "dev": "next dev",
+    "build": "next build"
   },
   "dependencies": {
-    "next": "^15.0.0"
+    "next": "^15.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0"
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.8.2"
   }
 }
