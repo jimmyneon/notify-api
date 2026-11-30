@@ -71,6 +71,9 @@ export async function POST(request: NextRequest) {
     const projectId = serviceAccount.project_id;
     const fcmUrl = `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`;
 
+    const notificationTag = typeof data?.notification_tag === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(data.notification_tag)
+      ? `${app_id}:${data.notification_tag}` : null;
+
     const tokens = devices.map((d: any) => d.device_token);
     const results: boolean[] = [];
 
@@ -82,7 +85,8 @@ export async function POST(request: NextRequest) {
           priority: priority === 'high' ? 'high' : 'normal',
           notification: {
             sound: 'default',
-            priority: priority === 'high' ? 'max' : 'default',
+            notification_priority: priority === 'high' ? 'PRIORITY_MAX' : 'PRIORITY_DEFAULT',
+            ...(notificationTag ? { tag: notificationTag } : {}),
           },
         },
         data: {
